@@ -346,9 +346,9 @@ class LinkDesignDock(_v16.LinkDesignDock):
             ]
             answer = QtWidgets.QMessageBox.question(
                 self, "偏移并写入图层 - 需要绑定图层",
-                "执行偏移写入需要以下图层：\\n\\n"
-                + "\\n".join(f"• {role}" for role in missing)
-                + "\\n\\n是否现在打开【项目配置 → 图层绑定】？",
+                "执行偏移写入需要以下图层：\n\n"
+                + "\n".join(f"• {role}" for role in missing)
+                + "\n\n是否现在打开【项目配置 → 图层绑定】？",
                 QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
                 QtWidgets.QMessageBox.Yes,
             )
