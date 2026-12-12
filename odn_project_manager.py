@@ -19,7 +19,7 @@ class OdnProjectManager(QDialog):
     def __init__(self, iface, parent=None):
         super().__init__(parent or iface.mainWindow())
         self.iface = iface
-        self.setWindowTitle("ODN Tools Pro · 项目管理")
+        self.setWindowTitle("LINK DESIGN · 项目管理")
         self.resize(760, 560)
         self._build_ui()
         self._refresh()
