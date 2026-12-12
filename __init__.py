@@ -29,7 +29,7 @@ def classFactory(iface):
     install_coincident_fat_fallback()
     install_coincident_fdt_fat_route_patch()
 
-    class ODNToolsPro:
+    class LinkDesignPlugin:
         def __init__(self, iface):
             self.iface = iface
             self.plugin_dir = os.path.dirname(os.path.abspath(__file__))
@@ -40,10 +40,10 @@ def classFactory(iface):
 
         def initGui(self):
             main_window = self.iface.mainWindow()
-            self.menu = QMenu("ODN Tools Pro", main_window)
+            self.menu = QMenu("LINK DESIGN", main_window)
             main_window.menuBar().addMenu(self.menu)
-            self.toolbar = self.iface.addToolBar("ODN Tools Pro")
-            self.toolbar.setObjectName("ODNToolsProToolbar")
+            self.toolbar = self.iface.addToolBar("LINK DESIGN")
+            self.toolbar.setObjectName("LINKDESIGNToolbar")
             self._add("项目管理", self.project_manager, "icons/project_manager.svg")
             self._add("项目配置", self.project_config, "icons/project_config.svg")
             self._add("杆路轨迹自动连线", self.pole_trace_connect, "icons/pole_trace.svg")
@@ -60,7 +60,7 @@ def classFactory(iface):
 
         def _add_undo(self):
             action = QAction("回退", self.iface.mainWindow())
-            action.setToolTip("回退 ODN Tools Pro 最近一次已记录的操作")
+            action.setToolTip("回退 LINK DESIGN 最近一次已记录的操作")
             action.setShortcut("Ctrl+Shift+Z")
             action.triggered.connect(lambda: self._undo_last())
             self.menu.addAction(action)
@@ -71,7 +71,7 @@ def classFactory(iface):
         def _undo_last(self):
             if not undo_last(self.iface.mainWindow()):
                 try:
-                    self.iface.messageBar().pushWarning("ODN Tools Pro", "没有可回退的插件操作。")
+                    self.iface.messageBar().pushWarning("LINK DESIGN", "没有可回退的插件操作。")
                 except Exception:
                     pass
 
@@ -128,4 +128,4 @@ def classFactory(iface):
                     pass
                 self.menu = None
 
-    return ODNToolsPro(iface)
+    return LinkDesignPlugin(iface)
