@@ -284,12 +284,18 @@ class LinkDesignDialog(QtWidgets.QDialog):
             if layer is None
         ]
         if missing:
-            QtWidgets.QMessageBox.warning(
-                self, "链路设计",
-                "当前项目缺少必要图层绑定：\n\n"
+            answer = QtWidgets.QMessageBox.question(
+                self, "链路设计 - 需要绑定图层",
+                "链路规划需要以下图层：\n\n"
                 + "\n".join(f"• {role}" for role in missing)
-                + "\n\n请先在【项目配置】中修正。"
+                + "\n\n是否现在打开【项目配置 → 图层绑定】？\n"
+                "绑定并保存后，重新点击“开始规划”即可继续。",
+                QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
+                QtWidgets.QMessageBox.Yes,
             )
+            if answer == QtWidgets.QMessageBox.Yes:
+                from .odn_project_config import open_project_config
+                open_project_config(self.iface, self)
             return None
         if QgsWkbTypes.geometryType(fdt.wkbType()) != QgsWkbTypes.PointGeometry:
             QtWidgets.QMessageBox.warning(self, "链路设计", "项目配置中的 FDT 不是点图层。")
