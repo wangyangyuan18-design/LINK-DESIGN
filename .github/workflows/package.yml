@@ -39,7 +39,7 @@ jobs:
           output = Path("LINK-DESIGN.zip")
           excluded = {
               ".git", ".github", "__pycache__",
-              "ODN_DESIGN_SPEC.md",
+              "ODN_DESIGN_SPEC.md", "LINK-DESIGN.zip",
           }
           with ZipFile(output, "w", ZIP_DEFLATED) as archive:
               for path in sorted(root.rglob("*")):
