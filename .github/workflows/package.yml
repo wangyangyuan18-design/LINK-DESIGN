@@ -1,0 +1,63 @@
+name: Build QGIS Plugin
+
+on:
+  push:
+    branches:
+      - main
+      - feature/on-demand-link-layer-binding
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate plugin metadata and Python syntax
+        run: |
+          test -f metadata.txt
+          grep -q '^name=LINK DESIGN$' metadata.txt
+          python -m compileall -q .
+
+      - name: Package installable QGIS plugin
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+
+          root = Path(".")
+          package_name = "LINK_DESIGN"
+          output = Path("LINK-DESIGN.zip")
+          excluded = {
+              ".git", ".github", "__pycache__",
+              "ODN_DESIGN_SPEC.md",
+          }
+          with ZipFile(output, "w", ZIP_DEFLATED) as archive:
+              for path in sorted(root.rglob("*")):
+                  if not path.is_file():
+                      continue
+                  relative = path.relative_to(root)
+                  if any(part in excluded for part in relative.parts):
+                      continue
+                  if path.suffix in {".pyc", ".pyo"}:
+                      continue
+                  archive.write(path, Path(package_name) / relative)
+          print(f"Created {output} ({output.stat().st_size} bytes)")
+          PY
+
+      - name: Upload downloadable plugin ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: LINK-DESIGN-QGIS-Plugin
+          path: LINK-DESIGN.zip
+          if-no-files-found: error
+          retention-days: 30
