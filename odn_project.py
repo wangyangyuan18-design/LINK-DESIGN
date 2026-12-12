@@ -72,8 +72,8 @@ class OdnProjectSchema:
 class OdnProjectWizard(QDialog):
     """ODN Project creation wizard.
 
-    Only core data required to establish the project blocks creation.
-    Optional roles such as CL and Drop Cable can be added later.
+    Layer bindings are optional at project creation. Each feature validates
+    only the semantic layers and fields it actually needs.
     """
 
     ROLE_GROUPS = OdnProjectSchema.ROLE_GROUPS
@@ -487,13 +487,10 @@ class OdnProjectWizard(QDialog):
         add("✓", f"ODN Version：{version}")
         add("✓", "项目名称已设置")
 
-        for role, (_, _, _, geom, required) in self.role_rows.items():
+        for role, (_, _, _, geom, _required) in self.role_rows.items():
             layer = self._layer_from_role(role)
             if layer is None:
-                if required:
-                    add("✕", f"{role}：未绑定 QGIS 图层")
-                else:
-                    add("⚠", f"{role}：未绑定（可后续添加）")
+                add("⚠", f"{role}：未绑定（使用相关功能前再绑定即可）")
                 continue
             if not self._geometry_matches(layer, geom):
                 add("✕", f"{role}：几何类型不符合要求")
@@ -504,30 +501,21 @@ class OdnProjectWizard(QDialog):
             else:
                 add("⚠", f"{role}：数据源信息为空")
 
-        existing = self._layer_from_role("Existing Pole")
-        new = self._layer_from_role("New Pole")
-        if existing is None and new is None:
-            add("✕", "Existing Pole / New Pole：至少绑定一个杆层")
-        elif existing is None or new is None:
-            add("✓", "Existing Pole / New Pole：已满足至少一个杆层要求")
-        else:
-            add("✓", "Existing Pole / New Pole：两个杆层均已绑定")
-
         for role, mappings in self.field_combos.items():
             for semantic, combo in mappings.items():
                 value = combo.currentData()
                 if value is None:
-                    add("✕", f"{role}：未绑定“{semantic}”字段")
+                    add("⚠", f"{role}：未绑定“{semantic}”字段（相关功能使用前配置）")
                 else:
                     add("✓", f"{role}：{semantic} → {value}")
 
         if errors == 0:
             self.validation_summary.setText(
-                f"✓ 项目可以创建　　⚠ {warnings} 个提示" if warnings else "✓ 项目可以创建"
+                f"✓ 项目可以创建　　⚠ {warnings} 个按需绑定提示" if warnings else "✓ 项目可以创建"
             )
         else:
             self.validation_summary.setText(
-                f"✕ 暂不能创建　　错误：{errors}　提示：{warnings}"
+                f"✕ 存在图层几何类型问题　　错误：{errors}　提示：{warnings}"
             )
         self._validation_errors = errors
 
