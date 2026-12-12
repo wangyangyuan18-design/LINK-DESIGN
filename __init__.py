@@ -44,11 +44,11 @@ def classFactory(iface):
             main_window.menuBar().addMenu(self.menu)
             self.toolbar = self.iface.addToolBar("LINK DESIGN")
             self.toolbar.setObjectName("LINKDESIGNToolbar")
-            self._add("项目管理", self.project_manager, "icons/project_manager.svg")
-            self._add("项目配置", self.project_config, "icons/project_config.svg")
-            self._add("杆路轨迹自动连线", self.pole_trace_connect, "icons/pole_trace.svg")
-            self._add("超距增点", self.overlength_pole, "icons/overlength_pole.svg")
-            self._add("链路设计", self.link_design, "icons/link_design.svg")
+            self._add("项目管理", self.project_manager, "project_manager.svg")
+            self._add("项目配置", self.project_config, "project_config.svg")
+            self._add("杆路轨迹自动连线", self.pole_trace_connect, "pole_trace.svg")
+            self._add("超距增点", self.overlength_pole, "overlength_pole.svg")
+            self._add("链路设计", self.link_design, "link_design.svg")
             self._add_undo()
 
         def _add(self, text, callback, icon_relpath):
