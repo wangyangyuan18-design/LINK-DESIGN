@@ -34,7 +34,7 @@ class OdnProjectConfigDialog(QDialog):
         super().__init__(parent or iface.mainWindow())
         self.iface = iface
         self.payload = None
-        self.setWindowTitle("ODN Tools Pro · 项目配置")
+        self.setWindowTitle("LINK DESIGN · 项目配置")
         self.resize(1080, 780)
         self.setMinimumSize(960, 680)
         self.layer_combos = {}
