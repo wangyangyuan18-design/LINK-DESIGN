@@ -495,46 +495,35 @@ class OdnProjectConfigDialog(QDialog):
             return 0
         self._collect_payload()
         registry = self.payload.get("layer_registry", {})
-        version = self.payload.get("project", {}).get("odn_version", "2.0")
         fields = self.payload.get("field_registry", {})
-        required = ["OLT", "FDT", "FAT", "HP", "Pole Edge", "Feeder Cable", "Distribution Cable"]
-        if version == "2.1":
-            required.extend(["BB", "SFC CL"])
         messages = []
-        errors = 0
+        warnings = 0
+        version = self.payload.get("project", {}).get("odn_version", "2.0")
         messages.append(f"ODN Version：{version}")
-        for role in required:
-            if role not in registry:
-                messages.append(f"✕ {role}：未绑定")
-                errors += 1
+        messages.append("图层和字段采用按需绑定；未使用的角色可以保持未绑定。")
+
+        for role, info in ((r, OdnProjectSchema.role_info(r)) for r in OdnProjectSchema.all_roles()):
+            if not info:
+                continue
+            entry = registry.get(role)
+            if not entry:
+                messages.append(f"⚠ {role}：未绑定（相关功能使用前再绑定）")
+                warnings += 1
                 continue
             layer = context.project_layer(self.payload, role)
             if layer is None:
-                messages.append(f"✕ {role}：绑定图层当前不存在")
-                errors += 1
-            else:
-                messages.append(f"✓ {role}：{layer.name()}")
-
-        if "Existing Pole" not in registry and "New Pole" not in registry:
-            messages.append("✕ Existing Pole / New Pole：至少绑定一个")
-            errors += 1
-        else:
-            messages.append("✓ Existing Pole / New Pole：杆层要求满足")
-
-        for role, info in ((r, OdnProjectSchema.role_info(r)) for r in registry):
-            if not info or info[1] != "point":
+                messages.append(f"⚠ {role}：绑定图层当前不存在或未加载")
+                warnings += 1
                 continue
-            mapping = fields.get(role, {})
-            if not mapping.get("名称"):
-                messages.append(f"✕ {role}：缺少名称字段")
-                errors += 1
-            if role == "HP" and not mapping.get("户数/住宅数量"):
-                messages.append("✕ HP：缺少户数/住宅数量字段")
-                errors += 1
-
-        for role in ("CL", "Drop Cable", "FAT Boundary"):
-            if role not in registry:
-                messages.append(f"⚠ {role}：未绑定（可后续添加）")
+            messages.append(f"✓ {role}：{layer.name()}")
+            if info[1] == "point":
+                mapping = fields.get(role, {})
+                if not mapping.get("名称"):
+                    messages.append(f"⚠ {role}：未配置名称字段（相关功能使用前配置）")
+                    warnings += 1
+                if role == "HP" and not mapping.get("户数/住宅数量"):
+                    messages.append("⚠ HP：未配置户数/住宅数量字段（需要统计 HP 时再配置）")
+                    warnings += 1
 
         params = self.payload.get("parameters", {})
         messages.append(
@@ -550,13 +539,10 @@ class OdnProjectConfigDialog(QDialog):
             )
         )
 
-        self.check_title.setText("项目检查：通过" if errors == 0 else f"项目检查：发现 {errors} 个问题")
-        self.check_title.setStyleSheet(
-            "font-weight:bold;color:#2e7d32;" if errors == 0
-            else "font-weight:bold;color:#b71c1c;"
-        )
+        self.check_title.setText("项目检查：通过" if warnings == 0 else f"项目检查：可保存（{warnings} 项按需绑定提示）")
+        self.check_title.setStyleSheet("font-weight:bold;color:#2e7d32;")
         self.check_list.setText("\n".join(messages))
-        return errors
+        return 0
 
     def _serialize_layer(self, layer):
         return {
@@ -572,10 +558,7 @@ class OdnProjectConfigDialog(QDialog):
         if not self.payload:
             return
         self._collect_payload()
-        errors = self._run_check_text()
-        if errors:
-            QMessageBox.warning(self, "项目检查", "保存前发现必需配置问题，请先修正。\n\n可选图层未绑定不会阻止保存。")
-            return
+        self._run_check_text()
         path = context.current_path()
         if not path:
             QMessageBox.warning(self, "ODN Project", "当前项目没有有效的 .odn 文件路径。")
