@@ -337,10 +337,24 @@ class LinkDesignDock(_v16.LinkDesignDock):
         edge_layer = context.project_layer(payload, "Pole Edge")
         fat_layer = context.project_layer(payload, "FAT")
         if dc_layer is None or edge_layer is None or fat_layer is None:
-            QtWidgets.QMessageBox.warning(
-                self, "偏移并写入图层",
-                "当前项目缺少 Distribution Cable、Pole Edge 或 FAT 图层。",
+            missing = [
+                role for role, layer in (
+                    ("Distribution Cable", dc_layer),
+                    ("Pole Edge", edge_layer),
+                    ("FAT", fat_layer),
+                ) if layer is None
+            ]
+            answer = QtWidgets.QMessageBox.question(
+                self, "偏移并写入图层 - 需要绑定图层",
+                "执行偏移写入需要以下图层：\\n\\n"
+                + "\\n".join(f"• {role}" for role in missing)
+                + "\\n\\n是否现在打开【项目配置 → 图层绑定】？",
+                QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
+                QtWidgets.QMessageBox.Yes,
             )
+            if answer == QtWidgets.QMessageBox.Yes:
+                from .odn_project_config import open_project_config
+                open_project_config(self.iface, self)
             return
         if not dc_layer.isEditable() and not dc_layer.startEditing():
             QtWidgets.QMessageBox.warning(
